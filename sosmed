@@ -10,7 +10,7 @@ include:discord
 include:reddit
 include:linkedin
 include:pinterest
-include:snapchat
+include:snap
 include:line
 
 # === DOMAIN TAMBAHAN (JIKA ADA YANG TERLEWAT) ===
@@ -25,3 +25,5 @@ domain:x.com
 domain:t.me
 domain:discord.gg
 domain:discordapp.com
+domain:snapchat.com
+domain:sc-cdn.net
