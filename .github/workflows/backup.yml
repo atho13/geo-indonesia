@@ -1,4 +1,4 @@
-name: Bongkar Backup Geosite
+name: Bongkar Semua Isi Geosite
 
 on:
   workflow_dispatch:
@@ -22,34 +22,27 @@ jobs:
         run: |
           git clone --depth=1 https://github.com/v2fly/domain-list-community
 
-      - name: Ekstrak Daftar Kategori & Isi Domain ID
+      - name: Bongkar Semua Kategori & Bungkus ZIP
         run: |
+          mkdir -p hasil_dump
           cd domain-list-community
           
-          # 1. Lihat cara pakai datdump yang benar dan tampilkan di log Actions
-          go run ./cmd/datdump -h || true
+          # 1. Ekstrak seluruh kategori yang ada di dalam geosite.dat
+          go run ./cmd/datdump -inputdata ../geosite.dat -outputdir ../hasil_dump
           
-          # 2. Coba jalankan datdump dengan flag standar v2fly (-f dan -l)
-          go run ./cmd/datdump -f ../geosite.dat -l id > ../isi_id.txt 2>&1 || true
-          go run ./cmd/datdump -f ../geosite.dat -l indonesia > ../isi_indonesia.txt 2>&1 || true
+          # 2. Catat semua nama file/kategori ke daftar_kategori.txt
+          cd ..
+          ls -1 hasil_dump > daftar_kategori.txt
           
-          # 3. Metode Cadangan (Pasti Berhasil): Tarik semua teks domain .id langsung dari biner
-          strings ../geosite.dat | grep -E "^[a-zA-Z0-9.-]+\.(co\.id|or\.id|ac\.id|sch\.id|go\.id|web\.id|my\.id|biz\.id|id)$" | sort -u > ../daftar_kategori.txt
-          
-          # Pastikan tidak ada file 0 byte
-          for f in ../daftar_kategori.txt ../isi_id.txt ../isi_indonesia.txt; do
-            if [ ! -s "$f" ]; then
-              echo "Kosong / tidak ada kecocokan" > "$f"
-            fi
-          done
+          # 3. Bungkus seluruh folder hasil_dump menjadi satu file ZIP agar mudah diunduh
+          zip -r semua_isi_geosite.zip hasil_dump/
 
-      - name: Upload Hasil Bongkaran ke Releases
+      - name: Upload ke Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: dump-backup
-          name: Hasil Bongkar Geosite Backup
+          name: Hasil Bongkar Semua Isi Geosite
           files: |
             daftar_kategori.txt
-            isi_id.txt
-            isi_indonesia.txt
+            semua_isi_geosite.zip
 
