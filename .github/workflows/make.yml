@@ -42,7 +42,8 @@ jobs:
           # 4. Salin 'porn' & 'sosmed' menjadi kategori baru
           cp porn domain-list-community/data/porn
           cp sosmed domain-list-community/data/sosmed
-
+          cp streaming domain-list-community/data/streaming
+          
       - name: Buat Profil Ringan
         run: |
           cat << 'EOF' > domain-list-community/custom.json
@@ -54,6 +55,7 @@ jobs:
                 "id",
                 "porn",
                 "sosmed",
+                "streaming"
                 "category-ads-all",
                 "category-games",
                 "youtube",
