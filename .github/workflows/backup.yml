@@ -20,7 +20,7 @@ jobs:
 
       - name: Clone v2fly datdump
         run: |
-          git clone --depth=1 https://github.com
+          git clone --depth=1 https://github.com/v2fly/domain-list-community
 
       - name: Ekstrak Daftar Kategori & Isi Domain ID
         run: |
