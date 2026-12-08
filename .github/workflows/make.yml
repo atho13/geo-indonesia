@@ -1,11 +1,11 @@
-name: Make Geosite Dat
+name: Build Custom Geosite
 
 on:
-  push:
-    branches: [ main ]
-  schedule:
-    # Update otomatis setiap hari jam 07:00 WIB
-    - cron: '0 0 * * *'
+  #push:
+    #branches: [ main ]
+  #schedule:
+    # Update otomatis setiap hari jam 07:00 WIB (09:00 WIT)
+    #- cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout repo saya
         uses: actions/checkout@v4
 
       - name: Setup Go
@@ -23,20 +23,54 @@ jobs:
         with:
           go-version: '1.22'
 
-      - name: Clone v2fly domain-list-community
+      - name: Clone & Gabung Data Domain
         run: |
-          git clone --depth=1 https://github.com/v2fly/domain-list-community
-          # Masukkan daftar id.txt ke folder data sebagai geosite:id
-          cp id.txt domain-list-community/data/id
+          git clone --depth=1 https://github.com
+          
+          # 1. Gabungkan file 'id' Anda ke data/id bawaan v2fly
+          echo "" >> domain-list-community/data/id
+          cat id >> domain-list-community/data/id
+          
+          # 2. Gabungkan file 'ads' Anda ke data/category-ads-all bawaan v2fly
+          echo "" >> domain-list-community/data/category-ads-all
+          cat ads >> domain-list-community/data/category-ads-all
+          
+          # 3. Salin file 'porn' Anda sebagai kategori baru (geosite:porn)
+          cp porn domain-list-community/data/porn
+
+      - name: Buat Profil Ringan
+        run: |
+          cat << 'EOF' > domain-list-community/custom.json
+          [
+            {
+              "name": "geosite.dat",
+              "mode": "allowlist",
+              "lists": [
+                "id",
+                "porn",
+                "category-ads-all",
+                "category-games",
+                "youtube",
+                "netflix",
+                "tiktok",
+                "disney",
+                "spotify",
+                "google-meet",
+                "microsoft",
+                "zoom"
+              ]
+            }
+          ]
+          EOF
 
       - name: Compile geosite.dat
         run: |
           cd domain-list-community
-          go run ./ --datapath='./data' --outputname='geosite.dat'
+          go run ./ --datapath='./data' --datprofile='./custom.json'
 
-      - name: Release geosite.dat
+      - name: Upload ke GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Custom Geosite Latest
+          name: Geosite Custom Latest
           files: domain-list-community/geosite.dat
