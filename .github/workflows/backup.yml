@@ -26,12 +26,22 @@ jobs:
         run: |
           cd domain-list-community
           
-          # 1. Mencatat semua nama kategori yang ada di dalam geosite.dat
-          go run ./cmd/datdump -file ../geosite.dat | grep "^List:" > ../daftar_kategori.txt || true
+          # 1. Bongkar semua isi geosite.dat secara penuh (untuk melihat struktur & nama kategori)
+          go run ./cmd/datdump -file ../geosite.dat > ../semua_isi.txt || true
           
-          # 2. Mengekstrak isi kategori 'id' atau 'indonesia' (jika ada)
+          # 2. Ambil baris nama-nama kategori saja
+          grep -E "^(List:|list:|\[)" ../semua_isi.txt > ../daftar_kategori.txt || true
+          
+          # 3. Ekstrak kategori 'id' dan 'indonesia'
           go run ./cmd/datdump -file ../geosite.dat -list id > ../isi_id.txt || true
           go run ./cmd/datdump -file ../geosite.dat -list indonesia > ../isi_indonesia.txt || true
+          
+          # 4. Pastikan tidak ada file 0 byte agar tidak ditolak GitHub Release
+          for f in ../semua_isi.txt ../daftar_kategori.txt ../isi_id.txt ../isi_indonesia.txt; do
+            if [ ! -s "$f" ]; then
+              echo "Data tidak ditemukan / kosong" > "$f"
+            fi
+          done
 
       - name: Upload Hasil Bongkaran ke Releases
         uses: softprops/action-gh-release@v2
@@ -42,3 +52,4 @@ jobs:
             daftar_kategori.txt
             isi_id.txt
             isi_indonesia.txt
+
