@@ -1,0 +1,44 @@
+name: Bongkar Backup Geosite
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo saya
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Clone v2fly datdump
+        run: |
+          git clone --depth=1 https://github.com
+
+      - name: Ekstrak Daftar Kategori & Isi Domain ID
+        run: |
+          cd domain-list-community
+          
+          # 1. Mencatat semua nama kategori yang ada di dalam geosite.dat
+          go run ./cmd/datdump -file ../geosite.dat | grep "^List:" > ../daftar_kategori.txt || true
+          
+          # 2. Mengekstrak isi kategori 'id' atau 'indonesia' (jika ada)
+          go run ./cmd/datdump -file ../geosite.dat -list id > ../isi_id.txt || true
+          go run ./cmd/datdump -file ../geosite.dat -list indonesia > ../isi_indonesia.txt || true
+
+      - name: Upload Hasil Bongkaran ke Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dump-backup
+          name: Hasil Bongkar Geosite Backup
+          files: |
+            daftar_kategori.txt
+            isi_id.txt
+            isi_indonesia.txt
