@@ -1,0 +1,44 @@
+# Top-Level Domain Indonesia
+domain:id
+
+# Perbankan & Keuangan
+domain:bca.co.id
+domain:klikbca.com
+domain:mybca.bca.co.id
+domain:bri.co.id
+domain:brimo.bri.co.id
+domain:bankmandiri.co.id
+domain:livin.bankmandiri.co.id
+domain:bni.co.id
+domain:wondr.bni.co.id
+domain:bankbsi.co.id
+domain:bsimobile.co.id
+domain:cimbniaga.co.id
+domain:octomobile.co.id
+domain:danamon.co.id
+domain:permatabank.com
+domain:btn.co.id
+domain:seabank.co.id
+domain:jago.com
+domain:blubybcadigital.id
+domain:bankneocommerce.co.id
+domain:allobank.com
+
+# E-Wallet & E-Commerce
+domain:dana.id
+domain:ovo.id
+domain:gopay.co.id
+domain:gojek.com
+domain:shopeepay.co.id
+domain:shopee.co.id
+domain:tokopedia.com
+domain:linkaja.id
+domain:flip.id
+domain:qris.id
+
+# Operator Seluler
+domain:telkomsel.com
+domain:indosatooredoo.com
+domain:xl.co.id
+domain:axis.co.id
+domain:tri.co.id
