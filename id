@@ -78,8 +78,8 @@ domain:bookcabin.com
 # === E-COMMERCE INTERNASIONAL ===
 include:amazon
 include:alibaba
-include:aliexpress
 include:ebay
 domain:temu.com
 domain:shein.com
+domain:aliexpress.com
 
