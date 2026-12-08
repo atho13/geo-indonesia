@@ -42,3 +42,44 @@ domain:indosatooredoo.com
 domain:xl.co.id
 domain:axis.co.id
 domain:tri.co.id
+
+# === E-COMMERCE & MARKETPLACE INDONESIA ===
+domain:tokopedia.net
+domain:shopee.com
+domain:shopeemobile.com
+domain:lazada.co.id
+domain:lazada.com
+domain:lazcdn.com
+domain:bukalapak.com
+domain:blibli.com
+domain:zalora.co.id
+domain:sociolla.com
+domain:bhinneka.com
+domain:ruparupa.com
+domain:alfagift.id
+domain:klikindomaret.com
+domain:astro.id
+domain:segari.id
+
+# === TRAVEL, TIKET & TRANSPORTASI ONLINE ===
+domain:gojek.com
+domain:grab.com
+domain:traveloka.com
+domain:tiket.com
+domain:agoda.com
+domain:booking.com
+domain:reddoorz.com
+domain:oyorooms.com
+domain:kai.id
+domain:garuda-indonesia.com
+domain:lionair.co.id
+domain:bookcabin.com
+
+# === E-COMMERCE INTERNASIONAL ===
+include:amazon
+include:alibaba
+include:aliexpress
+include:ebay
+domain:temu.com
+domain:shein.com
+
