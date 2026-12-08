@@ -1,0 +1,42 @@
+name: Make Geosite Dat
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    # Update otomatis setiap hari jam 07:00 WIB
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Clone v2fly domain-list-community
+        run: |
+          git clone --depth=1 https://github.com/v2fly/domain-list-community
+          # Masukkan daftar id.txt ke folder data sebagai geosite:id
+          cp id.txt domain-list-community/data/id
+
+      - name: Compile geosite.dat
+        run: |
+          cd domain-list-community
+          go run ./ --datapath='./data' --outputname='geosite.dat'
+
+      - name: Release geosite.dat
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Custom Geosite Latest
+          files: domain-list-community/geosite.dat
