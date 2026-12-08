@@ -25,7 +25,7 @@ jobs:
 
       - name: Clone & Gabung Data Domain
         run: |
-          git clone --depth=1 https://github.com
+          git clone --depth=1 https://github.com/v2fly/domain-list-community
           
           # 1. Gabungkan file 'id' Anda ke data/id bawaan v2fly
           echo "" >> domain-list-community/data/id
