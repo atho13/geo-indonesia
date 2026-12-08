@@ -1,0 +1,27 @@
+# === MENGIMPOR DAFTAR SOSMED BAWAAN V2FLY ===
+include:facebook
+include:instagram
+include:whatsapp
+include:threads
+include:tiktok
+include:twitter
+include:telegram
+include:discord
+include:reddit
+include:linkedin
+include:pinterest
+include:snapchat
+include:line
+
+# === DOMAIN TAMBAHAN (JIKA ADA YANG TERLEWAT) ===
+domain:fbcdn.net
+domain:cdninstagram.com
+domain:whatsapp.net
+domain:tiktokv.com
+domain:tiktokcdn.com
+domain:twimg.com
+domain:t.co
+domain:x.com
+domain:t.me
+domain:discord.gg
+domain:discordapp.com
