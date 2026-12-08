@@ -34,8 +34,12 @@ jobs:
           # 2. Gabungkan file 'ads' Anda ke data/category-ads-all bawaan v2fly
           echo "" >> domain-list-community/data/category-ads-all
           cat ads >> domain-list-community/data/category-ads-all
+
+          echo "" >> domain-list-community/data/category-games
+          cat game >> domain-list-community/data/category-games
+
           
-          # 3. Salin file 'porn' Anda sebagai kategori baru (geosite:porn)
+          # 4. Salin file 'porn' Anda sebagai kategori baru (geosite:porn)
           cp porn domain-list-community/data/porn
 
       - name: Buat Profil Ringan
