@@ -8,7 +8,6 @@ include:primevideo
 include:hbo
 include:bilibili
 include:iqiyi
-include:wetv
 
 # === STREAMING LOKAL INDONESIA & ASIA ===
 domain:vidio.com
