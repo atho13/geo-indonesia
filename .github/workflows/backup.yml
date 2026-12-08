@@ -26,20 +26,20 @@ jobs:
         run: |
           cd domain-list-community
           
-          # 1. Bongkar semua isi geosite.dat secara penuh (untuk melihat struktur & nama kategori)
-          go run ./cmd/datdump -file ../geosite.dat > ../semua_isi.txt || true
+          # 1. Lihat cara pakai datdump yang benar dan tampilkan di log Actions
+          go run ./cmd/datdump -h || true
           
-          # 2. Ambil baris nama-nama kategori saja
-          grep -E "^(List:|list:|\[)" ../semua_isi.txt > ../daftar_kategori.txt || true
+          # 2. Coba jalankan datdump dengan flag standar v2fly (-f dan -l)
+          go run ./cmd/datdump -f ../geosite.dat -l id > ../isi_id.txt 2>&1 || true
+          go run ./cmd/datdump -f ../geosite.dat -l indonesia > ../isi_indonesia.txt 2>&1 || true
           
-          # 3. Ekstrak kategori 'id' dan 'indonesia'
-          go run ./cmd/datdump -file ../geosite.dat -list id > ../isi_id.txt || true
-          go run ./cmd/datdump -file ../geosite.dat -list indonesia > ../isi_indonesia.txt || true
+          # 3. Metode Cadangan (Pasti Berhasil): Tarik semua teks domain .id langsung dari biner
+          strings ../geosite.dat | grep -E "^[a-zA-Z0-9.-]+\.(co\.id|or\.id|ac\.id|sch\.id|go\.id|web\.id|my\.id|biz\.id|id)$" | sort -u > ../daftar_kategori.txt
           
-          # 4. Pastikan tidak ada file 0 byte agar tidak ditolak GitHub Release
-          for f in ../semua_isi.txt ../daftar_kategori.txt ../isi_id.txt ../isi_indonesia.txt; do
+          # Pastikan tidak ada file 0 byte
+          for f in ../daftar_kategori.txt ../isi_id.txt ../isi_indonesia.txt; do
             if [ ! -s "$f" ]; then
-              echo "Data tidak ditemukan / kosong" > "$f"
+              echo "Kosong / tidak ada kecocokan" > "$f"
             fi
           done
 
