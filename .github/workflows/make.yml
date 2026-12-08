@@ -27,20 +27,21 @@ jobs:
         run: |
           git clone --depth=1 https://github.com/v2fly/domain-list-community
           
-          # 1. Gabungkan file 'id' Anda ke data/id bawaan v2fly
+          # 1. Gabungkan 'id' ke data/id bawaan
           echo "" >> domain-list-community/data/id
           cat id >> domain-list-community/data/id
           
-          # 2. Gabungkan file 'ads' Anda ke data/category-ads-all bawaan v2fly
+          # 2. Gabungkan 'ads' ke data/category-ads-all bawaan
           echo "" >> domain-list-community/data/category-ads-all
           cat ads >> domain-list-community/data/category-ads-all
-
+          
+          # 3. Gabungkan 'game' ke data/category-games bawaan
           echo "" >> domain-list-community/data/category-games
           cat game >> domain-list-community/data/category-games
-
           
-          # 4. Salin file 'porn' Anda sebagai kategori baru (geosite:porn)
+          # 4. Salin 'porn' & 'sosmed' menjadi kategori baru
           cp porn domain-list-community/data/porn
+          cp sosmed domain-list-community/data/sosmed
 
       - name: Buat Profil Ringan
         run: |
@@ -52,6 +53,7 @@ jobs:
               "lists": [
                 "id",
                 "porn",
+                "sosmed",
                 "category-ads-all",
                 "category-games",
                 "youtube",
@@ -78,3 +80,5 @@ jobs:
           tag_name: latest
           name: Geosite Custom Latest
           files: domain-list-community/geosite.dat
+
+      
