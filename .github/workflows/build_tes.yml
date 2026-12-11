@@ -101,16 +101,24 @@ jobs:
 
       - name: Ekstrak Info Isi Geosite untuk Dicek
         run: |
+          cd domain-list-community
           mkdir -p cek_isi
-          (cd domain-list-community && go run ./cmd/datdump -inputdata ./geosite.dat -outputdir ../cek_isi)
+          go run ./cmd/datdump -inputdata ./geosite.dat -outputdir ./cek_isi
           
-          echo "=== RINGKASAN ISI GEOSITE.DAT ===" > domain-list-community/ringkasan_isi.txt
+          echo "=== RINGKASAN ISI GEOSITE.DAT ===" > ringkasan_isi.txt
+          echo "" >> ringkasan_isi.txt
           for f in cek_isi/*; do
-            fname=$(basename "$f")
-            if [[ "$fname" == *.* ]]; then continue; fi
-            jumlah=$(wc -l < "$f")
-            echo "- Kategori [$fname] : $jumlah domain" >> domain-list-community/ringkasan_isi.txt
+            if [ -f "$f" ]; then
+              fname=$(basename "$f")
+              if [[ "$fname" == *.* ]]; then continue; fi
+              jumlah=$(wc -l < "$f")
+              echo "- Kategori [$fname] : $jumlah domain" >> ringkasan_isi.txt
+            fi
           done
+          
+          echo "" >> ringkasan_isi.txt
+          echo "=== CONTOH 10 DOMAIN PERTAMA DI KATEGORI ID ===" >> ringkasan_isi.txt
+          head -n 10 cek_isi/id >> ringkasan_isi.txt || true
 
       - name: Upload ke GitHub Release
         uses: softprops/action-gh-release@v2
