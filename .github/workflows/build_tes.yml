@@ -99,9 +99,25 @@ jobs:
           cd domain-list-community
           go run ./ --datapath='./data' --datprofile='./custom.json'
 
+      - name: Ekstrak Info Isi Geosite untuk Dicek
+        run: |
+          mkdir -p cek_isi
+          (cd domain-list-community && go run ./cmd/datdump -inputdata ./geosite.dat -outputdir ../cek_isi)
+          
+          echo "=== RINGKASAN ISI GEOSITE.DAT ===" > domain-list-community/ringkasan_isi.txt
+          for f in cek_isi/*; do
+            fname=$(basename "$f")
+            if [[ "$fname" == *.* ]]; then continue; fi
+            jumlah=$(wc -l < "$f")
+            echo "- Kategori [$fname] : $jumlah domain" >> domain-list-community/ringkasan_isi.txt
+          done
+
       - name: Upload ke GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Geosite Custom Latest
-          files: domain-list-community/geosite.dat
+          files: |
+            domain-list-community/geosite.dat
+            domain-list-community/ringkasan_isi.txt
+
