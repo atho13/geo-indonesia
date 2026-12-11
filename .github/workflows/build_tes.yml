@@ -1,0 +1,104 @@
+name: Custom Geosite
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'id'
+      - 'ads'
+      - 'game'
+      - 'porn'
+      - 'sosmed'
+      - 'streaming'
+  #schedule:
+    # Auto-update setiap hari jam 09:00 WIT (07:00 WIB) agar daftar dari V2Fly selalu terbaru
+    #- cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo saya
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Clone V2Fly, Bongkar geosite.dat & Gabung Data
+        run: |
+          git clone --depth=1 https://github.com
+          
+          # 1. Bongkar geosite.dat lama jika file-nya ada di repo
+          if [ -f "geosite.dat" ]; then
+            mkdir -p extracted
+            (cd domain-list-community && go run ./cmd/datdump -datapath ../extracted -file ../geosite.dat)
+            
+            for f in extracted/*; do
+              fname=$(basename "$f")
+              echo "" >> "domain-list-community/data/$fname"
+              cat "$f" >> "domain-list-community/data/$fname"
+              # Jika tag di geosite.dat lama bukan 'id' (misal 'indonesia'), otomatis hubungkan ke 'id'
+              if [ "$fname" != "id" ]; then
+                echo "include:$fname" >> domain-list-community/data/id
+              fi
+            done
+          fi
+
+          # 2. Gabungkan daftar kustom kamu ke data V2Fly
+          echo "" >> domain-list-community/data/id
+          cat id >> domain-list-community/data/id
+          
+          echo "" >> domain-list-community/data/category-ads-all
+          cat ads >> domain-list-community/data/category-ads-all
+          
+          echo "" >> domain-list-community/data/category-games
+          cat game >> domain-list-community/data/category-games
+          
+          cp porn domain-list-community/data/porn
+          cp sosmed domain-list-community/data/sosmed
+          cp streaming domain-list-community/data/streaming
+
+      - name: Buat Profil Ringan (Allowlist)
+        run: |
+          cat << 'EOF' > domain-list-community/custom.json
+          [
+            {
+              "name": "geosite.dat",
+              "mode": "allowlist",
+              "lists": [
+                "id",
+                "porn",
+                "sosmed",
+                "streaming",
+                "category-ads-all",
+                "category-games",
+                "youtube",
+                "netflix",
+                "tiktok",
+                "disney",
+                "spotify",
+                "google",
+                "microsoft",
+                "zoom"
+              ]
+            }
+          ]
+          EOF
+
+      - name: Compile geosite.dat
+        run: |
+          cd domain-list-community
+          go run ./ --datapath='./data' --datprofile='./custom.json'
+
+      - name: Upload ke GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Geosite Custom Latest
+          files: domain-list-community/geosite.dat
