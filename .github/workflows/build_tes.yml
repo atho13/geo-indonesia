@@ -37,13 +37,12 @@ jobs:
           # 1. Bongkar geosite.dat lama jika file-nya ada di repo
           if [ -f "geosite.dat" ]; then
             mkdir -p extracted
-            (cd domain-list-community && go run ./cmd/datdump -datapath ../extracted -file ../geosite.dat)
+            (cd domain-list-community && go run ./cmd/datdump -inputdata ../geosite.dat -outputdir ../extracted)
             
             for f in extracted/*; do
               fname=$(basename "$f")
               echo "" >> "domain-list-community/data/$fname"
               cat "$f" >> "domain-list-community/data/$fname"
-              # Jika tag di geosite.dat lama bukan 'id' (misal 'indonesia'), otomatis hubungkan ke 'id'
               if [ "$fname" != "id" ]; then
                 echo "include:$fname" >> domain-list-community/data/id
               fi
