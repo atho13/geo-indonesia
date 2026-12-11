@@ -41,6 +41,10 @@ jobs:
             
             for f in extracted/*; do
               fname=$(basename "$f")
+              # Lewati file .yml atau file dengan karakter titik (seperti geosite.dat_plain.yml)
+              if [[ "$fname" == *.* ]]; then
+                continue
+              fi
               echo "" >> "domain-list-community/data/$fname"
               cat "$f" >> "domain-list-community/data/$fname"
               if [ "$fname" != "id" ]; then
