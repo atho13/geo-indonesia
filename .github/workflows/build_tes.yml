@@ -32,7 +32,7 @@ jobs:
 
       - name: Clone V2Fly, Bongkar geosite.dat & Gabung Data
         run: |
-          git clone --depth=1 https://github.com
+          git clone --depth=1 https://github.com/v2fly/domain-list-community
           
           # 1. Bongkar geosite.dat lama jika file-nya ada di repo
           if [ -f "geosite.dat" ]; then
