@@ -39,18 +39,11 @@ jobs:
             mkdir -p extracted
             (cd domain-list-community && go run ./cmd/datdump -inputdata ../geosite.dat -outputdir ../extracted)
             
-            for f in extracted/*; do
-              fname=$(basename "$f")
-              # Lewati file .yml atau file dengan karakter titik (seperti geosite.dat_plain.yml)
-              if [[ "$fname" == *.* ]]; then
-                continue
-              fi
-              echo "" >> "domain-list-community/data/$fname"
-              cat "$f" >> "domain-list-community/data/$fname"
-              if [ "$fname" != "id" ]; then
-                echo "include:$fname" >> domain-list-community/data/id
-              fi
-            done
+            OLD_YML=$(find extracted -name "*.yml" | head -n 1)
+            if [ -f "$OLD_YML" ]; then
+              # Ekstrak seluruh domain dari geosite.dat lama dan masukkan ke kategori 'id'
+              grep -E '^\s+- ' "$OLD_YML" | sed -E 's/^\s+- //' >> domain-list-community/data/id
+            fi
           fi
 
           # 2. Gabungkan daftar kustom kamu ke data V2Fly
@@ -99,28 +92,27 @@ jobs:
           cd domain-list-community
           go run ./ --datapath='./data' --datprofile='./custom.json'
 
-      - name: Ekstrak Info Isi Geosite untuk Dicek
+            - name: Ekstrak Info Isi Geosite untuk Dicek
         run: |
           cd domain-list-community
           mkdir -p cek_isi
           go run ./cmd/datdump -inputdata ./geosite.dat -outputdir ./cek_isi
           
-          # Cari nama file .yml hasil datdump
           YML_FILE=$(find cek_isi -name "*.yml" | head -n 1)
           
           echo "=== RINGKASAN ISI GEOSITE.DAT ===" > ringkasan_isi.txt
           echo "" >> ringkasan_isi.txt
           
-          # Hitung jumlah domain per kategori dari file YAML
+          # Hitung jumlah domain pada setiap sub-kategori di bawah 'lists:'
           awk '
-            /^[a-zA-Z0-9_-]+:/ {
+            /^  [a-zA-Z0-9_-]+:/ {
               if (cat != "") print "- Kategori [" cat "] : " count " domain";
               gsub(":", "", $1);
               cat = $1;
               count = 0;
               next;
             }
-            /^  - / { count++ }
+            /^    - / { count++ }
             END {
               if (cat != "") print "- Kategori [" cat "] : " count " domain";
             }
@@ -128,7 +120,7 @@ jobs:
           
           echo "" >> ringkasan_isi.txt
           echo "=== CONTOH 15 DOMAIN PERTAMA DI KATEGORI ID ===" >> ringkasan_isi.txt
-          awk '/^id:/{flag=1; next} /^[a-zA-Z0-9_-]+:/{flag=0} flag' "$YML_FILE" | head -n 15 >> ringkasan_isi.txt
+          awk '/^  id:/{flag=1; next} /^  [a-zA-Z0-9_-]+:/{flag=0} flag' "$YML_FILE" | head -n 15 >> ringkasan_isi.txt
 
       - name: Upload ke GitHub Release
         uses: softprops/action-gh-release@v2
