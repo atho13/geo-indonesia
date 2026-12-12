@@ -105,20 +105,30 @@ jobs:
           mkdir -p cek_isi
           go run ./cmd/datdump -inputdata ./geosite.dat -outputdir ./cek_isi
           
+          # Cari nama file .yml hasil datdump
+          YML_FILE=$(find cek_isi -name "*.yml" | head -n 1)
+          
           echo "=== RINGKASAN ISI GEOSITE.DAT ===" > ringkasan_isi.txt
           echo "" >> ringkasan_isi.txt
-          for f in cek_isi/*; do
-            if [ -f "$f" ]; then
-              fname=$(basename "$f")
-              if [[ "$fname" == *.* ]]; then continue; fi
-              jumlah=$(wc -l < "$f")
-              echo "- Kategori [$fname] : $jumlah domain" >> ringkasan_isi.txt
-            fi
-          done
+          
+          # Hitung jumlah domain per kategori dari file YAML
+          awk '
+            /^[a-zA-Z0-9_-]+:/ {
+              if (cat != "") print "- Kategori [" cat "] : " count " domain";
+              gsub(":", "", $1);
+              cat = $1;
+              count = 0;
+              next;
+            }
+            /^  - / { count++ }
+            END {
+              if (cat != "") print "- Kategori [" cat "] : " count " domain";
+            }
+          ' "$YML_FILE" >> ringkasan_isi.txt
           
           echo "" >> ringkasan_isi.txt
-          echo "=== CONTOH 10 DOMAIN PERTAMA DI KATEGORI ID ===" >> ringkasan_isi.txt
-          head -n 10 cek_isi/id >> ringkasan_isi.txt || true
+          echo "=== CONTOH 15 DOMAIN PERTAMA DI KATEGORI ID ===" >> ringkasan_isi.txt
+          awk '/^id:/{flag=1; next} /^[a-zA-Z0-9_-]+:/{flag=0} flag' "$YML_FILE" | head -n 15 >> ringkasan_isi.txt
 
       - name: Upload ke GitHub Release
         uses: softprops/action-gh-release@v2
