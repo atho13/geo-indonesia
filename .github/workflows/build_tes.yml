@@ -29,10 +29,9 @@ jobs:
             
             OLD_YML=$(find extracted -name "*.yml" | head -n 1)
             if [ -f "$OLD_YML" ]; then
-              # Ekstrak seluruh domain dari geosite.dat lama dan masukkan ke kategori 'id'
-              grep -E '^\s+- ' "$OLD_YML" | sed -E 's/^\s+- //' >> domain-list-community/data/id
+              # Hanya ambil baris rule domain yang valid dari YAML dan buang metadata seperti 'name:'
+              grep -E '^\s+- (domain|full|keyword|regexp):' "$OLD_YML" | sed -E 's/^\s+- //' >> domain-list-community/data/id
             fi
-          fi
 
           # 2. Gabungkan daftar kustom kamu ke data V2Fly
           echo "" >> domain-list-community/data/id
