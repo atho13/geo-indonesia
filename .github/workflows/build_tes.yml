@@ -85,28 +85,43 @@ jobs:
           mkdir -p cek_isi
           go run ./cmd/datdump -inputdata ./geosite.dat -outputdir ./cek_isi
           
-          YML_FILE=$(find cek_isi -name "*.yml" | head -n 1)
+          python3 - << 'EOF' > ringkasan_isi.txt
+          import glob, re
+
+          yml_files = glob.glob("cek_isi/*.yml")
+          print("=== RINGKASAN ISI GEOSITE.DAT ===\n")
           
-          echo "=== RINGKASAN ISI GEOSITE.DAT ===" > ringkasan_isi.txt
-          echo "" >> ringkasan_isi.txt
-          
-          awk '
-            /^  [a-zA-Z0-9_-]+:/ {
-              if (cat != "") print "- Kategori [" cat "] : " count " domain";
-              gsub(":", "", $1);
-              cat = $1;
-              count = 0;
-              next;
-            }
-            /^    - / { count++ }
-            END {
-              if (cat != "") print "- Kategori [" cat "] : " count " domain";
-            }
-          ' "$YML_FILE" >> ringkasan_isi.txt
-          
-          echo "" >> ringkasan_isi.txt
-          echo "=== CONTOH 15 DOMAIN PERTAMA DI KATEGORI ID ===" >> ringkasan_isi.txt
-          awk '/^  id:/{flag=1; next} /^  [a-zA-Z0-9_-]+:/{flag=0} flag' "$YML_FILE" | head -n 15 >> ringkasan_isi.txt
+          if not yml_files:
+              print("File YAML hasil datdump tidak ditemukan!")
+          else:
+              with open(yml_files[0], "r", encoding="utf-8") as f:
+                  lines = f.readlines()
+              
+              categories = {}
+              current_cat = None
+              
+              for line in lines:
+                  m_name = re.match(r'^\s*-?\s*name:\s*([a-zA-Z0-9_-]+)', line)
+                  m_key = re.match(r'^(\s{0,4})([a-zA-Z0-9_-]+):\s*$', line)
+                  
+                  if m_name:
+                      current_cat = m_name.group(1)
+                      if current_cat not in categories:
+                          categories[current_cat] = []
+                  elif m_key and m_key.group(2) not in ("lists", "rules"):
+                      current_cat = m_key.group(2)
+                      if current_cat not in categories:
+                          categories[current_cat] = []
+                  elif current_cat and re.match(r'^\s+-\s+(domain|full|keyword|regexp):', line):
+                      categories[current_cat].append(line.strip()[2:])
+              
+              for cat, rules in categories.items():
+                  print(f"- Kategori [{cat}] : {len(rules)} domain")
+                  
+              print("\n=== CONTOH 15 DOMAIN PERTAMA DI KATEGORI ID ===")
+              for r in categories.get("id", [])[:15]:
+                  print(r)
+          EOF
 
       - name: Upload ke GitHub Release
         uses: softprops/action-gh-release@v2
