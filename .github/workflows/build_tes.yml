@@ -90,11 +90,6 @@ jobs:
       - name: Compile geosite.dat
         run: |
           cd domain-list-community
-          go run ./ --datapath='./data' --datprofile='./custom.json'
-
-            - name: Ekstrak Info Isi Geosite untuk Dicek
-        run: |
-          cd domain-list-community
           mkdir -p cek_isi
           go run ./cmd/datdump -inputdata ./geosite.dat -outputdir ./cek_isi
           
