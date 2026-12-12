@@ -1,18 +1,6 @@
 name: Custom Geosite
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'id'
-      - 'ads'
-      - 'game'
-      - 'porn'
-      - 'sosmed'
-      - 'streaming'
-  #schedule:
-    # Auto-update setiap hari jam 09:00 WIT (07:00 WIB) agar daftar dari V2Fly selalu terbaru
-    #- cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
@@ -90,6 +78,11 @@ jobs:
       - name: Compile geosite.dat
         run: |
           cd domain-list-community
+          go run ./ --datapath='./data' --datprofile='./custom.json'
+
+      - name: Ekstrak Info Isi Geosite untuk Dicek
+        run: |
+          cd domain-list-community
           mkdir -p cek_isi
           go run ./cmd/datdump -inputdata ./geosite.dat -outputdir ./cek_isi
           
@@ -98,7 +91,6 @@ jobs:
           echo "=== RINGKASAN ISI GEOSITE.DAT ===" > ringkasan_isi.txt
           echo "" >> ringkasan_isi.txt
           
-          # Hitung jumlah domain pada setiap sub-kategori di bawah 'lists:'
           awk '
             /^  [a-zA-Z0-9_-]+:/ {
               if (cat != "") print "- Kategori [" cat "] : " count " domain";
@@ -125,4 +117,3 @@ jobs:
           files: |
             domain-list-community/geosite.dat
             domain-list-community/ringkasan_isi.txt
-
